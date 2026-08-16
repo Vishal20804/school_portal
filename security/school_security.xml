@@ -1,0 +1,15 @@
+<odoo>
+    <record id="rule_school_student_portal" model="ir.rule">
+        <field name="name">Portal: only own student record</field>
+        <field name="model_id" ref="model_school_student"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <record id="rule_school_mark_portal" model="ir.rule">
+        <field name="name">Portal: only own marks</field>
+        <field name="model_id" ref="model_school_mark"/>
+        <field name="domain_force">[('student_id.partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+</odoo>

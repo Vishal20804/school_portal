@@ -1,0 +1,120 @@
+<odoo>
+    <template id="portal_my_home_student" name="Portal My Home: Students"
+              inherit_id="portal.portal_my_home">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-if="student_count is not None">
+                <div class="col-12 col-md-6 col-lg-4 mb-4">
+                    <a href="/my/students"
+                       class="o_portal_index_card d-block p-3 border rounded text-decoration-none h-100">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-graduation-cap fa-2x me-3" role="img"
+                               aria-label="Students" title="Students"/>
+                            <div>
+                                <h5 class="mb-0">My Marks</h5>
+                                <span class="text-muted">
+                                    <t t-esc="student_count"/> record(s)
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_my_students" name="My Students">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">My Marks</t>
+            </t>
+
+            <t t-if="not students">
+                <div class="alert alert-info mt-3" role="alert">
+                    No student record is linked to your account yet.
+                    Please contact the school office.
+                </div>
+            </t>
+            <t t-else="">
+                <table class="table table-hover o_portal_my_doc_table mt-3">
+                    <thead>
+                        <tr class="active">
+                            <th>Name</th>
+                            <th>Class</th>
+                            <th>Percentage</th>
+                            <th/>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="students" t-as="student">
+                            <td>
+                                <a t-attf-href="/my/students/#{student.id}">
+                                    <t t-esc="student.name"/>
+                                </a>
+                            </td>
+                            <td><t t-esc="student.standard"/></td>
+                            <td><t t-esc="'%.2f' % student.percentage"/>%</td>
+                            <td>
+                                <a t-attf-href="/my/students/#{student.id}"
+                                   class="btn btn-sm btn-primary">
+                                    View Marks
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+
+            <t t-call="portal.pager"/>
+        </t>
+    </template>
+
+    <template id="portal_student_detail" name="Student Marks Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+
+            <div class="o_portal_my_doc_table mt-3">
+                <h3>
+                    <t t-esc="student.name"/> —
+                    <small class="text-muted"><t t-esc="student.standard"/></small>
+                </h3>
+
+                <table class="table table-bordered mt-3">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Exam</th>
+                            <th>Marks Obtained</th>
+                            <th>Total Marks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="student.mark_ids" t-as="mark">
+                            <td><t t-esc="mark.subject"/></td>
+                            <td><t t-esc="mark.exam"/></td>
+                            <td><t t-esc="mark.marks_obtained"/></td>
+                            <td><t t-esc="mark.total_marks"/></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="2">Total</td>
+                            <td><t t-esc="student.total_marks_obtained"/></td>
+                            <td><t t-esc="student.total_marks_max"/></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <p>
+                    <strong>Percentage: </strong>
+                    <t t-esc="'%.2f' % student.percentage"/>%
+                </p>
+
+                <a href="/my/students" class="btn btn-secondary">
+                    <i class="fa fa-angle-left"/> Back to list
+                </a>
+            </div>
+        </t>
+    </template>
+</odoo>

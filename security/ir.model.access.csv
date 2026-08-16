@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_school_student_user,school.student.user,model_school_student,base.group_user,1,1,1,1
+access_school_mark_user,school.mark.user,model_school_mark,base.group_user,1,1,1,1
+access_school_student_portal,school.student.portal,model_school_student,base.group_portal,1,0,0,0
+access_school_mark_portal,school.mark.portal,model_school_mark,base.group_portal,1,0,0,0

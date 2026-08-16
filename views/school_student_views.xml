@@ -1,0 +1,77 @@
+<odoo>
+    <record id="view_school_student_list" model="ir.ui.view">
+        <field name="name">school.student.list</field>
+        <field name="model">school.student</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="roll_number"/>
+                <field name="standard"/>
+                <field name="partner_id"/>
+                <field name="percentage" widget="percentage"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_school_student_form" model="ir.ui.view">   
+        <field name="name">school.student.form</field>
+        <field name="model">school.student</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_marks" type="object"
+                                class="oe_stat_button" icon="fa-list">
+                            <field name="mark_count" widget="statinfo" string="Marks"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Student name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="roll_number"/>
+                            <field name="standard"/>
+                        </group>
+                        <group>
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="email"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Marks">
+                            <field name="mark_ids">
+                                <list editable="bottom">
+                                    <field name="subject"/>
+                                    <field name="exam"/>
+                                    <field name="marks_obtained"/>
+                                    <field name="total_marks"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_school_student" model="ir.actions.act_window">
+        <field name="name">Students</field>
+        <field name="res_model">school.student</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a Student, link it to a Contact, then grant that
+                Contact Portal Access so they can log in and see this
+                page's data under /my/students.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_school_root" name="School" sequence="60"/>
+    <menuitem id="menu_school_student" name="Students"
+              parent="menu_school_root" action="action_school_student" sequence="10"/>
+</odoo>
