@@ -1,35 +1,44 @@
 <odoo>
-    <template id="portal_my_home_student" name="Portal My Home: Students"
-              inherit_id="portal.portal_my_home">
+    <template id="portal_my_home_student" name="Portal My Home: Students" inherit_id="portal.portal_my_home">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
             <t t-if="student_count is not None">
                 <div class="col-12 col-md-6 col-lg-4 mb-4">
-                    <a href="/my/students"
-                       class="o_portal_index_card d-block p-3 border rounded text-decoration-none h-100">
+                    <a href="/my/students" class="o_portal_index_card d-block p-3 border rounded text-decoration-none h-100">
                         <div class="d-flex align-items-center">
-                            <i class="fa fa-graduation-cap fa-2x me-3" role="img"
-                               aria-label="Students" title="Students"/>
+                            <i class="fa fa-graduation-cap fa-2x me-3" role="img" aria-label="Students" title="Students"/>
                             <div>
                                 <h5 class="mb-0">My Marks</h5>
                                 <span class="text-muted">
-                                    <t t-esc="student_count"/> record(s)
+                                    <t t-esc="student_count"/>
+ record(s)
                                 </span>
                             </div>
                         </div>
                     </a>
                 </div>
             </t>
+            <div class="col-12 col-lg-4 mb-4">
+                <a href="/my/attendance" class="o_portal_index_card d-block p-3 border rounded text-decoration-none h-100">
+                    <div class="d-flex align-items-center">
+                        <i class="fa fa-calendar-check-o fa-2x me-3 text-primary" role="img" aria-label="Attendance" title="Attendance"/>
+                        <div>
+                            <h5 class="mb-0">My Profile &amp; Attendance</h5>
+                            <span class="text-muted">
+                                  Mark &amp; View Attendance
+                            </span>
+                        </div>
+                    </div>
+                </a>
+            </div>
         </xpath>
     </template>
 
     <template id="portal_my_students" name="My Students">
         <t t-call="portal.portal_layout">
             <t t-set="breadcrumbs_searchbar" t-value="True"/>
-
             <t t-call="portal.portal_searchbar">
                 <t t-set="title">My Marks</t>
             </t>
-
             <t t-if="not students">
                 <div class="alert alert-info mt-3" role="alert">
                     No student record is linked to your account yet.
@@ -53,11 +62,14 @@
                                     <t t-esc="student.name"/>
                                 </a>
                             </td>
-                            <td><t t-esc="student.standard"/></td>
-                            <td><t t-esc="'%.2f' % student.percentage"/>%</td>
                             <td>
-                                <a t-attf-href="/my/students/#{student.id}"
-                                   class="btn btn-sm btn-primary">
+                                <t t-esc="student.standard"/>
+                            </td>
+                            <td>
+                                <t t-esc="'%.2f' % student.percentage"/>
+%</td>
+                            <td>
+                                <a t-attf-href="/my/students/#{student.id}" class="btn btn-sm btn-primary">
                                     View Marks
                                 </a>
                             </td>
@@ -76,8 +88,11 @@
 
             <div class="o_portal_my_doc_table mt-3">
                 <h3>
-                    <t t-esc="student.name"/> —
-                    <small class="text-muted"><t t-esc="student.standard"/></small>
+                    <t t-esc="student.name"/>
+ —
+                    <small class="text-muted">
+                        <t t-esc="student.standard"/>
+                    </small>
                 </h3>
 
                 <table class="table table-bordered mt-3">
@@ -91,30 +106,144 @@
                     </thead>
                     <tbody>
                         <tr t-foreach="student.mark_ids" t-as="mark">
-                            <td><t t-esc="mark.subject"/></td>
-                            <td><t t-esc="mark.exam"/></td>
-                            <td><t t-esc="mark.marks_obtained"/></td>
-                            <td><t t-esc="mark.total_marks"/></td>
+                            <td>
+                                <t t-esc="mark.subject"/>
+                            </td>
+                            <td>
+                                <t t-esc="mark.exam"/>
+                            </td>
+                            <td>
+                                <t t-esc="mark.m-arks_obtained"/>
+                            </td>
+                            <td>
+                                <t t-esc="mark.total_marks"/>
+                            </td>
                         </tr>
                     </tbody>
                     <tfoot>
                         <tr class="fw-bold">
                             <td colspan="2">Total</td>
-                            <td><t t-esc="student.total_marks_obtained"/></td>
-                            <td><t t-esc="student.total_marks_max"/></td>
+                            <td>
+                                <t t-esc="student.total_marks_obtained"/>
+                            </td>
+                            <td>
+                                <t t-esc="student.total_marks_max"/>
+                            </td>
                         </tr>
                     </tfoot>
                 </table>
 
                 <p>
                     <strong>Percentage: </strong>
-                    <t t-esc="'%.2f' % student.percentage"/>%
+                    <t t-esc="'%.2f' % student.percentage"/>
+%
                 </p>
 
                 <a href="/my/students" class="btn btn-secondary">
-                    <i class="fa fa-angle-left"/> Back to list
+                    <i class="fa fa-angle-left"/>
+ Back to list
                 </a>
             </div>
         </t>
     </template>
+
+    <template id="portal_my_attendance" name="My Attendance">
+        <t t-call="portal.portal_layout">
+            <div class="container mt-4">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-calendar-check-o me-2"/>
+ Mark Daily Attendance
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="not students">
+                            <div class="alert alert-info" role="alert">
+                                No student records found.
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <form action="/my/attendance/mark" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="row align-items-end">
+                                    <div class="col-md-5 mb-md-0">
+                                        <label class="form-label fw-bold">Student / Class:</label>
+                                        <select name="student_id" class="form-select" required="1">
+                                            <t t-foreach="students" t-as="st">
+                                                <option t-att-value="st.id">
+                                                    <t t-esc="st.name"/>
+ -                                                    <t t-esc="st.standard"/>
+                                                </option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <button type="submit" name="status" value="present" class="btn btn-success me-2">
+                                            <i class="fa fa-check-circle me-1"/>
+ Present
+                                        </button>
+                                        <button type="submit" name="status" value="absent" class="btn btn-danger me-2">
+                                            <i class="fa fa-times-circle me-1"/>
+ Absent
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+
+                        </t>
+                    </div>
+
+                </div>
+                <div class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Attendance History</h5>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="not attendances">
+                            <p class="text-muted mb-0">No attendance history available.</p>
+                        </t>
+                        <t t-else="">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Student</th>
+                                        <th>Class</th>
+                                        <th>Status</th>
+                                        <th>Remark</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="attendances" t-as="att">
+                                        <td>
+                                            <t t-esc="att.date"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="att.student_id.name"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="att.student_id.standard"/>
+                                        </td>
+                                        <td>
+                                            <span t-if="att.status == 'present'" class="badge bg-success">Present</span>
+                                            <span t-if="att.status == 'absent'" class="badge bg-danger">Absent</span>
+                                            <span t-if="att.status == 'late'" class="badge bg-warning text-dark">Late</span>
+                                        </td>
+                                        <td>
+                                            <t t-esc="att.remark or '-'"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+
+            </div>
+
+        </t>
+    </template>
 </odoo>
+
+

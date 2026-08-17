@@ -1,4 +1,4 @@
-from odoo import http
+from odoo import http , fields
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 
@@ -66,3 +66,50 @@ class SchoolStudentPortal(CustomerPortal):
             "page_name": "student_detail",
         }
         return request.render("school_portal.portal_student_detail", values)
+
+    @http.route(["/my/attendance"],type="http",auth="user",website=True)
+    def portal_my_attendance(self,**kw):
+        partner = request.env.user.partner_id 
+        students = request.env['school.student'].search([('partner_id','=',partner.id)])
+        today = fields.Date.today()
+
+        attendances = request.env['school.attendance'].search([
+            ('student_id','in',students.ids),
+        ],order = "date desc")
+        today_attendances = attendances.filtered(lambda a: a.date == today)
+        today_student_ids = today_attendances.mapped("student_id.id")
+        values = {
+            "partner": partner,
+            "students": students,
+            "attendances": attendances,
+            "today": today,
+            "today_student_ids": today_student_ids,
+            "today_attendances": today_attendances,
+            "page_name": "attendance",
+        }
+        return request.render("school_portal.portal_my_attendance", values)
+
+
+    @http.route(["/my/attendance/mark"], type="http", auth="user", website=True, methods=["POST"])
+    def portal_mark_attendance(self, student_id=None, status=None, **kw):
+        if student_id and status in ["present", "absent"]:
+            student = request.env["school.student"].browse(int(student_id))
+            
+            # Security check: Ensure student belongs to logged in user
+            if student.partner_id == request.env.user.partner_id:
+                today = fields.Date.today()
+                
+                # Check if already marked today
+                existing = request.env["school.attendance"].search([
+                    ("student_id", "=", student.id),
+                    ("date", "=", today)
+                ], limit=1)
+                
+                if not existing:
+                    request.env["school.attendance"].sudo().create({
+                        "student_id": student.id,
+                        "date": today,
+                        "status": status,
+                        "remark": "Self-marked from Portal",
+                    })
+        return request.redirect("/my/attendance")

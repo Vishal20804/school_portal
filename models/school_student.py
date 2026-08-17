@@ -25,6 +25,25 @@ class SchoolStudent(models.Model):
     total_marks_max = fields.Float(compute="_compute_totals", store=True)
     percentage = fields.Float(compute="_compute_totals", store=True)
 
+    attendance_ids = fields.One2many('school.attendance','student_id',string='Attendance')  
+    total_present = fields.Integer(compute="_compute_attendance_stats", store=True)
+    total_absent = fields.Integer(compute="_compute_attendance_stats", store=True)
+    # total_late = fields.Integer(compute="_compute_attendance_stats", store=True) 
+    attendance_percentage = fields.Float(compute="_compute_attendance_stats",store=True)
+
+    @api.depends('attendance_ids')
+    def _compute_attendance_stats(self):
+        for student in self:
+            total = len(student.attendance_ids)
+            present = len(student.attendance_ids.filtered(lambda x:x.status =='present'))
+            absent = len(student.attendance_ids.filtered(lambda x:x.status =='absent'))
+            # late = len(student.attendance_ids.filtered(lambda x:x.status =='late'))
+            student.total_present = present
+            student.total_absent = absent
+            # student.total_late = late
+            student.attendance_percentage = (present / total * 100.0) if total else 0.0
+
+
     @api.depends("mark_ids.marks_obtained", "mark_ids.total_marks")
     def _compute_totals(self):
         for student in self:

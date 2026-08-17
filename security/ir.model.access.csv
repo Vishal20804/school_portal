@@ -3,3 +3,5 @@ access_school_student_user,school.student.user,model_school_student,base.group_u
 access_school_mark_user,school.mark.user,model_school_mark,base.group_user,1,1,1,1
 access_school_student_portal,school.student.portal,model_school_student,base.group_portal,1,0,0,0
 access_school_mark_portal,school.mark.portal,model_school_mark,base.group_portal,1,0,0,0
+access_school_attendance_user,school.attendance.user,model_school_attendance,base.group_user,1,1,1,1
+access_school_attendance_portal,school.attendance.portal,model_school_attendance,base.group_portal,1,0,1,0

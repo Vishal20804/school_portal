@@ -51,6 +51,25 @@
                                 </list>
                             </field>
                         </page>
+                        <page string="Attendance">
+                            <field name="attendance_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Statistics">
+                            <group>
+                                <group>
+                                    <field name="total_present"/>
+                                    <field name="total_absent"/>
+                                </group>
+                                <group>
+                                    <field name="attendance_percentage"/>
+                                </group>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter/>
